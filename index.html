@@ -42,6 +42,12 @@ h1 b{font-weight:inherit;color:var(--lime)}
 .zl{font-size:14px;color:#c3dccd;margin-right:4px}
 .z{min-height:40px;border:1px solid #2c6b53;background:none;color:#eaf6ee;border-radius:999px;padding:0 14px;cursor:pointer}
 .z.cn{border-color:var(--lime);border-width:2px;font-weight:600}.tag.cn{background:#d9f99d;color:#10241b;margin-left:6px}
+.ask{grid-column:1/-1;border:2px solid var(--lime);background:var(--chip);border-radius:18px;padding:18px 20px}
+.ask h3{margin:0 0 6px;font-size:19px}.ask>p{margin:0 0 12px;color:var(--mute);font-size:15px;line-height:1.45}
+.ask ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.ask li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.45}
+.ask li b{display:block;font-size:16px}.ask li a{color:inherit;font-weight:600}
+.ask .tip{margin:12px 0 0;font-size:14px}
 .z[aria-pressed=true]{background:var(--lime);color:#10241b;border-color:var(--lime);font-weight:600}
 #reg{min-height:40px;border-radius:999px;border:1px solid #2c6b53;background:#123f30;color:#eaf6ee;padding:0 12px}
 .cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));}@media(min-width:900px){.cats{grid-template-columns:repeat(4,minmax(0,1fr))}}.cats{gap:10px;padding-block:16px}
@@ -190,19 +196,29 @@ const dueCls=o=>o.d===null?'':o.d<=7?'hot':o.d<=30?'soon':'';
 const star=f=>`<svg viewBox="0 0 24 24" fill="${f?'currentColor':'none'}" stroke="currentColor" stroke-width="2"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg>`;
 const catName=k=>(CATS.find(c=>c[0]===k)||[])[1]||'';
 const fact=(k,v,c='')=>v?`<div class="${c}"><dt>${k}</dt><dd>${esc(v)}</dd></div>`:'';
+const ASK=[
+ {n:'Aree Protette Alpi Marittime',d:'Tirocini curriculari a Valdieri, Entracque, Chiusa di Pesio e Valle Tanaro. Scadenze fisse: 30/11 per iniziare entro il 1° aprile dell\'anno dopo, 31/01 per iniziare tra aprile e giugno, 31/03 per giugno-settembre, 31/05 per dopo settembre. Non pagati; foresteria gratuita se c\'è posto.',c:'Modulo, CV e lettera a info@areeprotettealpimarittime.it',u:'https://www.areeprotettealpimarittime.it/attivita/tirocini'},
+ {n:'ARPA Piemonte',d:'Tirocini curriculari e frequenze per tesi per chi è iscritto a una triennale, una magistrale o un master. Si può chiedere anche direttamente, come studente. Gratuiti, al massimo 12 mesi. Chiedi se puoi farlo nella sede di Cuneo.',c:'Modulo a formazione@arpa.piemonte.it, oggetto «attivazione tirocinio»',u:'https://old-static.arpa.piemonte.it/lavora-con-noi/tirocini-formativi/Regolamento_tirocini_curricolari_e_frequenze_per_tesi.pdf'},
+ {n:'Aree Protette del Monviso (Saluzzo)',d:'Il sito non ha una pagina sui tirocini: scrivi alla segreteria con il CV e chiedi se accolgono tirocinanti e su quali progetti.',c:'segreteria@parcomonviso.eu',u:'https://www.parcomonviso.eu/'},
+ {n:'Centro Recupero Animali Selvatici (CRAS), Bernezzo',d:'Cura e rilascio di circa 1.000 animali selvatici all\'anno, con molti volontari. Il sito non parla di tirocini: chiedi direttamente se ne accolgono, ad esempio per veterinaria o scienze naturali.',c:'Contatti sul sito del centro',u:'https://crasodv.it/contatti/'}
+];
+function askBox(){return `<section class="ask" aria-label="A chi chiedere un tirocinio a Cuneo e valli"><h3>Tirocinio a Cuneo e valli? Chiedilo tu</h3>
+<p>Molti tirocini qui non vengono pubblicati come annunci: si chiedono direttamente all'ente, spesso tramite l'ufficio tirocini della tua università, che deve avere una convenzione con l'ente. Ecco da chi partire.</p>
+<ul>${ASK.map(a=>`<li><b>${esc(a.n)}</b>${esc(a.d)}<br><a href="${esc(a.u)}" target="_blank" rel="noopener">${esc(a.c)} →</a></li>`).join('')}</ul>
+<p class="tip">Consiglio: nella mail scrivi corso di studi, periodo e tema che ti interessa (es. fauna, botanica, acque). Verifica sempre sul sito ufficiale prima di candidarti.</p></section>`}
 function render(){
  drawControls();
  const L=base().sort((a,b)=>(a.d??1e4)-(b.d??1e4));
  $('ntot').textContent=D.length;
  $('count').innerHTML=`<b>${L.length}</b> ${L.length===1?'opportunità':'opportunità'} · prima quelle che scadono presto`;
  $('favn').textContent=favs.length?`(${favs.length})`:'';
- $('list').innerHTML=L.length?L.map(o=>`<article class="card" tabindex="0" data-id="${esc(o.id)}">
+ $('list').innerHTML=(S.zone===CN&&!S.reg?askBox():'')+(L.length?L.map(o=>`<article class="card" tabindex="0" data-id="${esc(o.id)}">
   <div class="top"><span><span class="tag">${esc(catName(o.cat))}</span>${o.cn?'<span class="tag cn">Cuneo e valli</span>':''}</span><span class="due ${dueCls(o)}">${esc(dueTxt(o))}</span></div>
   <h3>${esc(o.t)}</h3><p class="ente">${esc(o.e)}</p>
   <p class="desc">${esc(o.ria)}</p>
   <dl class="facts">${fact('Costo o paga',o.costo||'non indicato','money')}${fact('Durata',o.durata)}${fact('Dove',[o.luogo,o.regTxt].filter(Boolean).join(' · '))}${fact('Riservato a',o.ris)}</dl>
   <div class="foot"><span class="more">Dettagli e candidatura →</span><button class="star" data-s="${esc(o.id)}" aria-pressed="${favs.includes(o.id)}" aria-label="Salva">${star(favs.includes(o.id))}</button></div></article>`).join('')
-  :`<div class="empty">Nessuna opportunità con questi filtri. Prova a toglierne uno.</div>`;
+  :`<div class="empty">Nessuna opportunità con questi filtri. Prova a toglierne uno.</div>`);
 }
 function open(id){
  const o=D.find(x=>x.id===id);if(!o)return;
